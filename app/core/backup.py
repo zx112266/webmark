@@ -10,8 +10,21 @@ from datetime import datetime
 from . import store
 
 
+SNAP_PREFIX = "webmark"
+# 改名前的前缀也认，否则老快照会从列表里消失
+SNAP_PATTERNS = ("webmark-*.json", "watchmark-*.json")
+
+
 def _snapshot_name():
-    return "watchmark-%s.json" % datetime.now().strftime("%Y-%m-%d")
+    return "%s-%s.json" % (SNAP_PREFIX, datetime.now().strftime("%Y-%m-%d"))
+
+
+def snapshots(d):
+    """目录下所有快照（含改名前的），按文件名排序"""
+    out = []
+    for pat in SNAP_PATTERNS:
+        out.extend(glob.glob(os.path.join(d, pat)))
+    return sorted(set(out))
 
 
 def dump(store_obj):
@@ -45,7 +58,7 @@ def daily_snapshot(store_obj, cfg):
         json.dump(data, f, ensure_ascii=False, indent=2)
     os.replace(tmp, path)          # 原子替换：中途崩溃也不会留下半截 JSON
     # 轮转
-    snaps = sorted(glob.glob(os.path.join(d, "watchmark-*.json")))
+    snaps = snapshots(d)
     keep = int(cfg.get("keep_snapshots", 30))
     for old in snaps[:-keep] if len(snaps) > keep else []:
         try:
@@ -106,7 +119,7 @@ def import_from(store_obj, path):
 
 
 def latest_snapshot(cfg):
-    snaps = sorted(glob.glob(os.path.join(cfg["backup_dir"], "watchmark-*.json")))
+    snaps = snapshots(cfg["backup_dir"])
     return snaps[-1] if snaps else None
 
 

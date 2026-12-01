@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-WatchMark - 追剧进度标记
-运行： py -3.12 main.py
+网络夹页 / WebMark - 记住你看到哪儿了
+运行： python main.py
 """
 import os
 import sys
@@ -19,8 +19,8 @@ from ui.theme import QSS
 
 def main():
     app = QApplication(sys.argv)
-    app.setApplicationName("WatchMark")
-    app.setApplicationDisplayName("WatchMark 追剧标记")
+    app.setApplicationName("WebMark")
+    app.setApplicationDisplayName("网络夹页")
     app.setStyleSheet(QSS)
 
     font = QFont("Microsoft YaHei UI", 10)

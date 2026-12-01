@@ -303,7 +303,7 @@ class EditDialog(QDialog):
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("WatchMark 追剧标记")
+        self.setWindowTitle("网络夹页")
         self.resize(1080, 720)
         self.setMinimumSize(880, 560)
 
@@ -344,13 +344,16 @@ class MainWindow(QMainWindow):
         logo.setObjectName("logo")
         logo.setFixedSize(28, 28)
         logo.setAlignment(Qt.AlignCenter)
-        name = QLabel("WatchMark")
+        name = QLabel("网络夹页")
         name.setObjectName("appName")
+        tagline = QLabel("记住你看到哪儿了")
+        tagline.setObjectName("tagline")
         top.addWidget(logo)
         top.addWidget(name)
+        top.addWidget(tagline)
         top.addStretch(1)
         self.search = QLineEdit()
-        self.search.setPlaceholderText("搜剧名、进度或备注…")
+        self.search.setPlaceholderText("搜名称、进度或备注…")
         self.search.setFixedWidth(300)
         self.search.textChanged.connect(lambda _: self.refresh())
         top.addWidget(self.search)
@@ -735,7 +738,7 @@ class MainWindow(QMainWindow):
     def export_backup(self):
         default = os.path.join(
             os.path.expanduser("~"), "Documents",
-            "watchmark-backup-%s.json" % datetime.now().strftime("%Y%m%d-%H%M"))
+            "webmark-backup-%s.json" % datetime.now().strftime("%Y%m%d-%H%M"))
         path, _ = QFileDialog.getSaveFileName(self, "导出备份", default, "JSON 文件 (*.json)")
         if not path:
             return

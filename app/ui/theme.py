@@ -15,6 +15,7 @@ QLabel#logo {
     font-size: 15px; font-weight: 600;
 }
 QLabel#appName { font-size: 16px; font-weight: 600; }
+QLabel#tagline { color: #5d5d69; font-size: 11px; padding-left: 2px; }
 QLabel#muted { color: #8d8d99; }
 QLabel#faint { color: #5d5d69; font-size: 11px; }
 QLabel#title { font-size: 14px; font-weight: 500; }

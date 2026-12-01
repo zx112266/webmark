@@ -1,16 +1,20 @@
-# WatchMark · 追剧标记
+# 网络夹页 · WebMark
 
-A tiny Windows app that remembers **where you stopped watching** — across sites, across weeks, without relying on any platform's watch history.
+**记住你看到哪儿了。**
 
-一个只做一件事的小工具：**记住每个作品你看到哪儿了**。粘贴链接，回车，进度入库；下次想继续，搜一下就能找回。
+A tiny Windows app that remembers **where you left off** — a drama episode, a webcomic, an article you didn't finish, a page you want to come back to. Paste the link, hit Enter, and it files that spot away for you.
+
+一个只做一件事的小工具：**粘贴链接，它替你夹在那一页**。追剧看到第 612 集、漫画看到第 47 话、长文看到一半、某个想回头再看的攻略页——都记在同一个地方，下次搜一下就能找回。
+
+它不像浏览器书签那样越攒越多，也不是平台的观看历史：**记录的主键是「进度」，不是「链接」**。域名换了、链接失效了，那个"看到哪儿"照样在。
 
 ![主界面](docs/screenshots/main.png)
 
 ## 为什么需要它 / Why
 
-平台自带的观看历史有两个问题：会被你后来看的视频**挤到列表深处**，以及**换站、换账号、会员过期就消失**。当你想在两周后继续看《名侦探柯南》第 612 集时，那个"第 612 集"往往找不回来了。
+平台自带的观看历史有两个问题：会被你后来看的内容**挤到列表深处**，以及**换站、换账号、会员过期就消失**。当你想在两周后继续看《名侦探柯南》第 612 集时，那个"第 612 集"往往找不回来了。
 
-WatchMark 的做法是把**作品名 + 进度**当作记录本身，链接只是附带的跳转入口。域名变了、链接失效了，进度照样在。
+网络夹页的做法是把**名称 + 进度**当作记录本身，链接只是附带的跳转入口。
 
 ## 功能 / Features
 
@@ -42,13 +46,13 @@ WatchMark 的做法是把**作品名 + 进度**当作记录本身，链接只是
 | **其他网页** | 页面标题 | 自动剔除"首页""Releases"这类无意义词 |
 | 需要登录才可见的内容 | —— | 拿不到，手动填一次即可 |
 
-> 解析失败不是死路：程序会先用占位名入库，你双击卡片改个名字就能继续用。**核心价值不依赖解析成功。**
+> 解析失败不是死路：程序会先用占位名入库，你双击卡片改个名字就能继续用。**核心价值不依赖解析成功。** 漫画站、论坛连载、需要登录才能看的页面，通常都是手填一次即可。
 
 ## 快速开始 / Quick start
 
 ### 方式一：下载 exe（推荐）
 
-到 [Releases](../../releases) 下载 `WatchMark.exe`，双击运行。
+到 [Releases](../../releases) 下载 `WebMark.exe`，双击运行。
 
 - 首次启动约 3–5 秒（单文件程序要先解包，正常现象）
 - 未做代码签名，Windows 可能提示"已保护你的电脑" → 点「更多信息」→「仍要运行」
@@ -68,8 +72,8 @@ python app/main.py
 ```bash
 pip install pyinstaller
 cd app
-pyinstaller --noconfirm --clean --windowed --onefile --name WatchMark main.py
-# 产物：app/dist/WatchMark.exe
+pyinstaller --noconfirm --clean --windowed --onefile --name WebMark main.py
+# 产物：app/dist/WebMark.exe
 ```
 
 ## 怎么用 / Usage
@@ -88,18 +92,18 @@ pyinstaller --noconfirm --clean --windowed --onefile --name WatchMark main.py
 便携模式，数据就在程序旁边：
 
 ```
-WatchMark.exe
+WebMark.exe
 data\
 ├── data.db                        主库（SQLite）
 ├── backups\
-│   └── watchmark-2026-12-02.json  每日快照，保留最近 30 份
+│   └── webmark-2026-12-02.json   每日快照，保留最近 30 份
 └── config.json                    设置（改过备份目录才生成）
 ```
 
 - **拷贝整个文件夹 = 备份全部数据**，换电脑拷过去双击就能继续用
 - 只复制 exe 不带 `data\` 会被当成新环境，建一个空库
 - 建议把「备份设置」指向 OneDrive / 坚果云 / 移动硬盘，等于免费异地备份
-- 数据目录不可写时（例如放进 `C:\Program Files\`）会自动退回 `%APPDATA%\WatchMark`
+- 数据目录不可写时（例如放进 `C:\Program Files\`）会自动退回 `%APPDATA%\WebMark`
 
 ## 已知限制 / Known limitations
 
@@ -112,7 +116,7 @@ data\
 
 ## 免责声明 / Disclaimer
 
-本项目用于**记录个人观看进度**，不下载、不缓存、不转存任何视频内容，不绕过登录、付费或版权保护，也不提供任何内容的获取渠道。
+本项目用于**记录个人的观看/阅读进度**，不下载、不缓存、不转存任何视频内容，不绕过登录、付费或版权保护，也不提供任何内容的获取渠道。
 
 解析功能仅读取公开页面的标题等信息。使用者应自行遵守所在平台的服务条款与当地法律。
 

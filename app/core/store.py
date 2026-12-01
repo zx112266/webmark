@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""本地存储：配置、SQLite 数据库。数据放在 %APPDATA%\\WatchMark，卸载/覆盖安装都不丢。"""
+"""本地存储：配置、SQLite 数据库。优先便携（程序目录 data/），不可写时退回 %APPDATA%\\WebMark。"""
 import json
 import os
 import shutil
@@ -7,7 +7,9 @@ import sqlite3
 import sys
 import time
 
-APP_NAME = "WatchMark"
+APP_NAME = "WebMark"
+# 改名前用过的目录名，迁移时要一起找
+LEGACY_APP_NAMES = ("WatchMark",)
 STATUS_LABELS = {"watching": "在看", "paused": "搁置", "done": "看完", "dropped": "弃了"}
 STATUS_ORDER = ["watching", "paused", "done", "dropped"]
 
@@ -58,10 +60,17 @@ def migrate_legacy():
     marker = os.path.join(target, ".migrated")
     if os.path.exists(marker) or os.path.exists(os.path.join(target, "data.db")):
         return None
-    old = roaming_dir()
-    src = os.path.join(old, "data.db")
-    if not os.path.exists(src):
+    # 依次找：当前目录名、改名前用过的目录名
+    old = None
+    for cand in [roaming_dir()] + [
+            os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), n)
+            for n in LEGACY_APP_NAMES]:
+        if os.path.exists(os.path.join(cand, "data.db")):
+            old = cand
+            break
+    if not old:
         return None
+    src = os.path.join(old, "data.db")
     try:
         shutil.copy2(src, os.path.join(target, "data.db"))
         for ext in ("-wal", "-shm"):
@@ -244,7 +253,7 @@ class Store:
 
 # ────────────────────────── 配置 ──────────────────────────
 DEFAULT_CONFIG = {
-    "backup_dir": "",        # 空 = 默认 %APPDATA%\WatchMark\backups
+    "backup_dir": "",        # 空 = 默认 <程序目录>\data\backups
     "keep_snapshots": 30,
     "open_in_browser": True,
 }
