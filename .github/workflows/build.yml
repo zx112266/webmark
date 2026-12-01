@@ -5,6 +5,9 @@ on:
     tags: ["v*"]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   windows:
     runs-on: windows-latest
@@ -20,12 +23,26 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt pyinstaller
 
+      - name: Smoke test
+        working-directory: app
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python main.py --selftest
+
       - name: Build exe
         working-directory: app
         run: pyinstaller --noconfirm --clean --windowed --onefile --name WatchMark main.py
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
         with:
           name: WatchMark-windows
           path: app/dist/WatchMark.exe
           if-no-files-found: error
+
+      - name: Attach exe to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: app/dist/WatchMark.exe
+          generate_release_notes: true
