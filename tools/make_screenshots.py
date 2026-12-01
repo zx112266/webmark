@@ -68,10 +68,29 @@ def main():
     win.grab().save(os.path.join(OUT, "main.png"))
     print("main.png")
 
-    win.set_platform("wechat")
+    # 「按来源筛选」这张要让人一眼看出筛选效果：临时补两条 B站，凑到 4 条再拍
+    extra = [
+        ("bilibili", "进击的巨人 最终季 第 5 集", "第 5 集 / 共 16 集", "watching", 5, 8),
+        ("bilibili", "Rust 入门到放弃 第 12 讲", "P12 / 32", "paused", 15, 200),
+    ]
+    extra_ids = []
+    for j, (plat, title, prog, status, days, hours) in enumerate(extra):
+        iid, _ = win.store.upsert({
+            "uid": "demo:extra:%d" % j, "platform": plat, "title": title,
+            "progress": prog, "status": status, "url": "https://example.com/e%d" % j,
+            "created_at": now - 86400 * days})
+        win.store.update(iid, updated_at=now - 3600 * hours)
+        extra_ids.append(iid)
+
+    win.resize(1120, 700)
+    win.set_platform("bilibili")
     settle(app)
     win.grab().save(os.path.join(OUT, "filter.png"))
     print("filter.png")
+
+    for iid in extra_ids:
+        win.store.delete(iid)
+    win.resize(1120, 860)
 
     win.set_platform("all")
     settle(app)
