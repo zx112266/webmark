@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WatchMark 追剧标记 · 界面原型</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+:root{
+  --bg:#121215; --panel:#1a1a1f; --panel2:#212129; --panel3:#282833;
+  --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13);
+  --text:#e9e9ef; --muted:#8d8d99; --faint:#5d5d69;
+  --accent:#7c9cff; --accent-dim:rgba(124,156,255,.14);
+  --bili:#fb7299; --xhs:#ff4d5e; --douyin:#2ee6d6; --web:#9a9aa8;
+  --green:#4ade80; --amber:#fbbf24; --gray:#9ca3af;
+}
+body{
+  background:var(--bg); color:var(--text); min-height:100vh;
+  font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+  font-size:14px; line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#33333f;border-radius:6px;border:3px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+
+.app{max-width:1060px;margin:0 auto;padding:26px 24px 40px;display:flex;flex-direction:column;gap:16px;min-height:100vh}
+
+/* ── 顶部 ── */
+.top{display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.logo{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#5b7cfa,#9d6bff);
+  display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#fff}
+.brand h1{font-size:16px;font-weight:600;letter-spacing:.2px}
+.brand span{font-size:11px;color:var(--faint);border:1px solid var(--line2);border-radius:4px;padding:0 4px;margin-left:2px}
+
+.searchwrap{flex:1;position:relative}
+.searchwrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.4}
+#q{width:100%;height:36px;background:var(--panel);border:1px solid var(--line);border-radius:9px;
+  color:var(--text);padding:0 12px 0 34px;font-size:13px;font-family:inherit;outline:none;transition:.16s}
+#q:focus{border-color:var(--line2);background:var(--panel2)}
+
+/* ── 粘贴区 ── */
+.paste{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px 15px 12px}
+.pasterow{display:flex;gap:9px;align-items:center}
+#url{flex:1;height:44px;background:var(--bg);border:1px solid var(--line);border-radius:10px;
+  color:var(--text);padding:0 14px;font-size:14px;font-family:inherit;outline:none;transition:.16s}
+#url::placeholder{color:var(--faint)}
+#url:focus{border-color:rgba(124,156,255,.55);box-shadow:0 0 0 3px var(--accent-dim)}
+#btnAdd{height:44px;padding:0 20px;border-radius:10px;border:none;cursor:pointer;
+  background:var(--accent);color:#0d1020;font-size:14px;font-weight:600;font-family:inherit;
+  transition:.16s;white-space:nowrap}
+#btnAdd:hover{filter:brightness(1.1)}
+#btnAdd:active{transform:translateY(1px)}
+.hint{margin-top:9px;font-size:11.5px;color:var(--faint);display:flex;align-items:center;gap:7px}
+kbd{background:var(--panel3);border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;
+  padding:1px 5px;font-size:10.5px;font-family:inherit;color:var(--muted)}
+
+/* ── 预览卡 ── */
+.preview{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line2);display:none}
+.preview.on{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.pvhead{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;color:var(--muted)}
+.tag{display:inline-flex;align-items:center;gap:5px;height:21px;padding:0 8px;border-radius:5px;
+  font-size:11.5px;font-weight:500;flex-shrink:0}
+.tag i{width:6px;height:6px;border-radius:50%;background:currentColor;display:block}
+.pvfields{display:grid;grid-template-columns:1.4fr 1fr;gap:9px}
+.pvfields input{height:38px;background:var(--bg);border:1px solid var(--line);border-radius:9px;
+  color:var(--text);padding:0 12px;font-size:13px;font-family:inherit;outline:none;transition:.16s}
+.pvfields input:focus{border-color:rgba(124,156,255,.5)}
+.pvfields input::placeholder{color:var(--faint)}
+.pvnote{grid-column:1/-1}
+.pvwarn{margin-top:8px;font-size:12px;color:var(--amber);display:none;align-items:center;gap:6px}
+.pvwarn.on{display:flex}
+.pvacts{display:flex;gap:8px;margin-top:11px}
+.btn{height:34px;padding:0 15px;border-radius:8px;border:1px solid var(--line2);background:transparent;
+  color:var(--text);font-size:13px;font-family:inherit;cursor:pointer;transition:.16s}
+.btn:hover{background:var(--panel2)}
+.btn.primary{background:var(--accent);border-color:transparent;color:#0d1020;font-weight:600}
+.btn.primary:hover{filter:brightness(1.1)}
+
+/* ── 筛选 ── */
+.filters{display:flex;align-items:center;gap:7px}
+.chip{height:29px;padding:0 13px;border-radius:7px;border:1px solid var(--line);background:transparent;
+  color:var(--muted);font-size:12.5px;font-family:inherit;cursor:pointer;transition:.16s}
+.chip:hover{color:var(--text);border-color:var(--line2)}
+.chip.on{background:var(--accent-dim);border-color:rgba(124,156,255,.4);color:#b9c8ff}
+.chip b{margin-left:5px;font-weight:500;opacity:.65}
+
+/* ── 列表 ── */
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:13px;background:var(--panel);border:1px solid var(--line);
+  border-radius:11px;padding:12px 15px;transition:.16s}
+.item:hover{border-color:var(--line2);background:var(--panel2)}
+.plat{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;flex-shrink:0}
+.main{flex:1;min-width:0}
+.title{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:11.5px;color:var(--faint);margin-top:2px;display:flex;align-items:center;gap:6px;
+  white-space:nowrap;overflow:hidden}
+.sub em{font-style:normal;color:var(--faint);opacity:.5}
+.prog{font-size:12.5px;color:#c3c3d0;background:var(--panel3);border:1px solid var(--line);
+  border-radius:7px;padding:3px 10px;white-space:nowrap;flex-shrink:0;max-width:180px;
+  overflow:hidden;text-overflow:ellipsis}
+.st{font-size:11.5px;font-weight:500;padding:2px 9px;border-radius:20px;flex-shrink:0;border:1px solid transparent}
+.st.watching{color:var(--green);background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.22)}
+.st.paused{color:var(--amber);background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.22)}
+.st.done{color:var(--gray);background:rgba(156,163,175,.1);border-color:rgba(156,163,175,.2)}
+.st.dropped{color:#e07a7a;background:rgba(224,122,122,.09);border-color:rgba(224,122,122,.2)}
+.acts{display:flex;gap:5px;flex-shrink:0;opacity:0;transition:.16s}
+.item:hover .acts{opacity:1}
+.mini{width:29px;height:29px;border-radius:7px;border:1px solid var(--line);background:transparent;
+  color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.16s}
+.mini:hover{background:var(--panel3);color:var(--text)}
+.mini.del:hover{color:#ff8080;border-color:rgba(255,128,128,.35)}
+.empty{text-align:center;padding:56px 20px;color:var(--faint)}
+.empty h3{font-size:14px;font-weight:500;color:var(--muted);margin-bottom:6px}
+.empty p{font-size:12.5px}
+
+/* ── 状态栏 ── */
+.bar{display:flex;align-items:center;gap:12px;padding-top:14px;margin-top:auto;
+  border-top:1px solid var(--line);font-size:11.5px;color:var(--faint)}
+.bar .dot{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 6px rgba(74,222,128,.6)}
+.bar .sp{flex:1}
+.bar button{background:transparent;border:none;color:var(--muted);font-size:11.5px;font-family:inherit;
+  cursor:pointer;padding:3px 0;transition:.16s}
+.bar button:hover{color:var(--text)}
+
+/* ── toast ── */
+#toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,14px);background:var(--panel3);
+  border:1px solid var(--line2);border-radius:9px;padding:9px 18px;font-size:13px;color:var(--text);
+  opacity:0;pointer-events:none;transition:.22s;box-shadow:0 8px 26px rgba(0,0,0,.55);z-index:99}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="top">
+    <div class="brand">
+      <div class="logo">W</div>
+      <h1>WatchMark</h1><span>原型</span>
+    </div>
+    <div class="searchwrap">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+      </svg>
+      <input id="q" placeholder="搜剧名、进度或备注…">
+    </div>
+  </div>
+
+  <div class="paste">
+    <div class="pasterow">
+      <input id="url" placeholder="粘贴视频地址，回车记录" autocomplete="off" spellcheck="false">
+      <button id="btnAdd">记录</button>
+    </div>
+    <div class="hint">
+      <kbd>Ctrl</kbd><kbd>V</kbd> 粘贴后自动识别平台 · 不认识的站也能记 · 数据全部存在本机
+    </div>
+
+    <div class="preview" id="preview">
+      <div class="pvhead">
+        <span id="pvPlat"></span>
+        <span id="pvMsg">已识别平台，确认一下信息</span>
+      </div>
+      <div class="pvfields">
+        <input id="pvTitle" placeholder="作品名，例如：名侦探柯南">
+        <input id="pvProg" placeholder="进度，例如：第 601 集">
+        <input id="pvNote" class="pvnote" placeholder="备注（可选）">
+      </div>
+      <div class="pvwarn" id="pvWarn"></div>
+      <div class="pvacts">
+        <button class="btn primary" id="pvOk">确认记录</button>
+        <button class="btn" id="pvCancel">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="filters" id="filters">
+    <button class="chip on" data-f="all">全部<b id="cAll">0</b></button>
+    <button class="chip" data-f="watching">在看<b id="cWatching">0</b></button>
+    <button class="chip" data-f="paused">搁置<b id="cPaused">0</b></button>
+    <button class="chip" data-f="done">看完<b id="cDone">0</b></button>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <div class="bar">
+    <span id="stats">共 0 条记录</span>
+    <span class="dot"></span>
+    <span>上次快照：今天 00:42</span>
+    <span class="sp"></span>
+    <button id="btnExport">导出备份 JSON</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const PLAT = {
+  bilibili:{n:'B站', c:'var(--bili)', bg:'rgba(251,114,153,.13)', ab:'B'},
+  xhs:{n:'小红书', c:'var(--xhs)', bg:'rgba(255,77,94,.13)', ab:'红'},
+  douyin:{n:'抖音', c:'var(--douyin)', bg:'rgba(46,230,214,.11)', ab:'抖'},
+  web:{n:'网页', c:'var(--web)', bg:'rgba(154,154,168,.12)', ab:'网'}
+};
+const STATE = {watching:'在看', paused:'搁置', done:'看完', dropped:'弃了'};
+
+const KEY = 'watchmark.proto.v1';
+let items = [];
+let filter = 'all';
+let pending = null;
+
+function seed(){
+  const now = Date.now(), H=3600e3, D=24*H;
+  return [
+    {id:1, plat:'bilibili', title:'名侦探柯南', prog:'第 600 集', note:'', state:'watching', at:now-2*D, url:'https://www.bilibili.com/bangumi/play/ep123456'},
+    {id:2, plat:'douyin', title:'重生之我在横店当群演', prog:'第 12 集', note:'短剧合集', state:'watching', at:now-5*H, url:'https://v.douyin.com/xxxxxx/'},
+    {id:3, plat:'xhs', title:'减脂餐一周备菜', prog:'第 3 个视频', note:'', state:'paused', at:now-21*D, url:'https://www.xiaohongshu.com/explore/abc123'},
+    {id:4, plat:'web', title:'FFmpeg 从入门到放弃', prog:'第 8 章', note:'B站以外的教程站', state:'done', at:now-30*D, url:'https://example.com/tutorial/8'}
+  ];
+}
+function load(){
+  try{ const raw = localStorage.getItem(KEY); items = raw? JSON.parse(raw) : seed(); }
+  catch(e){ items = seed(); }
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(items)); }
+
+function ago(ts){
+  const d = Date.now()-ts, H=3600e3, D=24*H;
+  if(d < H) return Math.max(1, Math.round(d/60000)) + ' 分钟前';
+  if(d < D) return Math.round(d/H) + ' 小时前';
+  if(d < 30*D) return Math.round(d/D) + ' 天前';
+  return Math.round(d/(30*D)) + ' 个月前';
+}
+function esc(s){ return (s||'').replace(/[&<>"]/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+
+function render(){
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const list = document.getElementById('list');
+  let rows = items.filter(it=>{
+    if(filter!=='all' && it.state!==filter) return false;
+    if(!q) return true;
+    return (it.title+it.prog+it.note).toLowerCase().includes(q);
+  }).sort((a,b)=>b.at-a.at);
+
+  document.getElementById('cAll').textContent = items.length;
+  ['watching','paused','done'].forEach(s=>{
+    const el = document.getElementById('c'+s[0].toUpperCase()+s.slice(1));
+    if(el) el.textContent = items.filter(i=>i.state===s).length;
+  });
+  document.getElementById('stats').textContent = '共 ' + items.length + ' 条记录 · 本地 SQLite（原型用 localStorage 模拟）';
+
+  if(!rows.length){
+    list.innerHTML = '<div class="empty"><h3>'+(items.length?'没有匹配的记录':'还没有任何记录')+'</h3>'+
+      '<p>'+(items.length?'换个关键词试试':'复制一个视频地址，粘贴到上面的框里，按 Enter')+'</p></div>';
+    return;
+  }
+
+  list.innerHTML = rows.map(it=>{
+    const p = PLAT[it.plat] || PLAT.web;
+    return '<div class="item">'+
+      '<div class="plat" style="color:'+p.c+';background:'+p.bg+'">'+p.ab+'</div>'+
+      '<div class="main">'+
+        '<div class="title">'+esc(it.title)+'</div>'+
+        '<div class="sub">'+p.n+' <em>·</em> '+ago(it.at)+(it.note?' <em>·</em> '+esc(it.note):'')+'</div>'+
+      '</div>'+
+      '<div class="prog">'+esc(it.prog)+'</div>'+
+      '<div class="st '+it.state+'">'+STATE[it.state]+'</div>'+
+      '<div class="acts">'+
+        '<button class="mini" title="继续看" onclick="open_('+it.id+')">'+
+          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H9M17 7v8"/></svg></button>'+
+        '<button class="mini" title="切换状态" onclick="cycle_('+it.id+')">'+
+          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg></button>'+
+        '<button class="mini del" title="删除" onclick="del_('+it.id+')">'+
+          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+function detect(u){
+  const s = u.toLowerCase();
+  if(/bilibili\.com|b23\.tv/.test(s)) return 'bilibili';
+  if(/xiaohongshu\.com|xhslink\.com/.test(s)) return 'xhs';
+  if(/douyin\.com/.test(s)) return 'douyin';
+  return 'web';
+}
+
+function showPreview(){
+  const url = document.getElementById('url').value.trim();
+  if(!url){ toast('先粘贴一个视频地址'); return; }
+  const plat = detect(url);
+  pending = {plat, url};
+  const p = PLAT[plat];
+  document.getElementById('pvPlat').innerHTML =
+    '<span class="tag" style="color:'+p.c+';background:'+p.bg+'"><i></i>'+p.n+'</span>';
+  document.getElementById('pvTitle').value = '';
+  document.getElementById('pvProg').value = '';
+  document.getElementById('pvNote').value = '';
+  const speed = {bilibili:'通常能自动取到标题', xhs:'标题可能取不到，需要你补一下', douyin:'抖音抓不到标题，手动填一下最快', web:'通用网页，手动填'}[plat];
+  document.getElementById('pvMsg').textContent = speed;
+  document.getElementById('pvWarn').classList.remove('on');
+  document.getElementById('preview').classList.add('on');
+  document.getElementById('pvTitle').focus();
+}
+function hidePreview(){
+  document.getElementById('preview').classList.remove('on');
+  pending = null;
+  document.getElementById('url').focus();
+}
+function checkDup(){
+  const t = document.getElementById('pvTitle').value.trim();
+  const w = document.getElementById('pvWarn');
+  if(!t){ w.classList.remove('on'); return; }
+  const hit = items.find(i=>i.title.toLowerCase()===t.toLowerCase());
+  if(hit){
+    w.innerHTML = '⚠ 已有同名记录（当前 <b style="color:#e9e9ef">'+esc(hit.prog)+'</b>，'+ago(hit.at)+'），确认后更新为新的进度';
+    w.classList.add('on');
+  } else w.classList.remove('on');
+}
+
+function commit(){
+  const title = document.getElementById('pvTitle').value.trim();
+  const prog  = document.getElementById('pvProg').value.trim();
+  if(!title || !prog){ toast('作品名和进度都要填一下'); return; }
+  const note = document.getElementById('pvNote').value.trim();
+  const hit = items.find(i=>i.title.toLowerCase()===title.toLowerCase());
+  if(hit){
+    hit.prog = prog; hit.at = Date.now();
+    if(note) hit.note = note;
+    if(hit.state==='done'||hit.state==='dropped') hit.state='watching';
+    hit.url = pending.url;
+    toast('已更新《'+title+'》→ '+prog);
+  } else {
+    items.push({id:Date.now(), plat:pending.plat, title, prog, note, state:'watching', at:Date.now(), url:pending.url});
+    toast('已记录《'+title+'》'+prog);
+  }
+  save();
+  document.getElementById('url').value = '';
+  hidePreview();
+  render();
+}
+
+function open_(id){ const it = items.find(i=>i.id===id); toast('原型演示：会用浏览器打开 '+it.prog); }
+function cycle_(id){
+  const it = items.find(i=>i.id===id);
+  const order = ['watching','paused','done','dropped'];
+  it.state = order[(order.indexOf(it.state)+1)%4];
+  save(); render(); toast('状态改为「'+STATE[it.state]+'」');
+}
+function del_(id){
+  const it = items.find(i=>i.id===id);
+  if(!confirm('删除《'+it.title+'》？删除后可以从备份恢复。')) return;
+  items = items.filter(i=>i.id!==id); save(); render(); toast('已删除');
+}
+let tid;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(tid); tid = setTimeout(()=>t.classList.remove('on'), 2200);
+}
+
+document.getElementById('url').addEventListener('keydown', e=>{
+  if(e.key==='Enter'){ showPreview(); }
+});
+['pvTitle','pvProg','pvNote'].forEach(id=>{
+  document.getElementById(id).addEventListener('keydown', e=>{
+    if(e.key==='Enter') commit();
+    if(e.key==='Escape') hidePreview();
+  });
+});
+document.getElementById('pvTitle').addEventListener('input', checkDup);
+document.getElementById('btnAdd').onclick = showPreview;
+document.getElementById('pvOk').onclick = commit;
+document.getElementById('pvCancel').onclick = hidePreview;
+document.getElementById('q').addEventListener('input', render);
+document.querySelectorAll('.chip').forEach(c=>{
+  c.onclick = ()=>{
+    document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+    c.classList.add('on'); filter = c.dataset.f; render();
+  };
+});
+document.getElementById('btnExport').onclick = ()=>{
+  const blob = new Blob([JSON.stringify({exportedAt:new Date().toISOString(), items}, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'watchmark-backup.json';
+  a.click();
+  toast('备份已导出到下载目录');
+};
+
+load(); render();
+document.getElementById('url').focus();
+</script>
+</body>
+</html>
