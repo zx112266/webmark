@@ -34,8 +34,15 @@ QLineEdit#search:focus {
 }
 QLabel#muted { color: #8d8d99; }
 QLabel#faint { color: #5d5d69; font-size: 11px; }
+QLabel#ver { color: #62626e; font-size: 11px; letter-spacing: 0.3px; }
 QLabel#title { font-size: 14px; font-weight: 500; }
 QLabel#sub { color: #5d5d69; font-size: 11px; }
+
+/* ── 关于 ── */
+QLabel#aboutName { font-size: 17px; font-weight: 600; }
+QLabel#aboutVer { color: #5d5d69; font-size: 11px; }
+QLabel#aboutDesc { color: #9a9aa8; font-size: 12px; line-height: 20px; }
+QFrame#hr { background: rgba(255, 255, 255, 0.07); border: none; }
 
 QLineEdit {
     background: #1a1a1f;

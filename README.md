@@ -28,12 +28,13 @@ A tiny Windows app that remembers **where you left off** — a drama episode, a 
 - **可靠的备份**：数据跟着程序走（便携），每日 JSON 快照 + 手动导出导入，重装系统也能恢复
 - **纯本地**：不登录、不上传、不需要账号，断网也能查看和编辑
 - **看着不将就**：自绘深色标题栏贴着界面走，应用图标在任务栏、标题栏、exe 文件三处一致
+- **底部常驻版本号**：随时知道自己跑的是哪一版；点「关于」能看仓库地址、复制链接、直接跳转
 
 ## 截图 / Screenshots
 
-| 主界面 | 按来源筛选 | 编辑记录 |
-|---|---|---|
-| ![main](docs/screenshots/main.png) | ![filter](docs/screenshots/filter.png) | ![edit](docs/screenshots/edit.png) |
+| 主界面 | 按来源筛选 | 编辑记录 | 关于 |
+|---|---|---|---|
+| ![main](docs/screenshots/main.png) | ![filter](docs/screenshots/filter.png) | ![edit](docs/screenshots/edit.png) | ![about](docs/screenshots/about.png) |
 
 ## 平台支持情况 / Platform support
 
@@ -134,6 +135,7 @@ data\
 ```
 app/
 ├── main.py              入口（--selftest 可做无界面冒烟测试）
+├── version.py           版本号、仓库地址（关于对话框从这里读）
 ├── WebMark.spec         PyInstaller 打包配置（图标 + assets 一起打进去）
 ├── assets/
 │   ├── webmark.svg      图标源文件（矢量）
@@ -165,6 +167,7 @@ docs/ROADMAP.md          需求与进展记录
 
 ## 更新日志 / Changelog
 
+- `v0.1.3` 底部中间常驻版本号、新增「关于」对话框（软件说明 + 仓库地址 + 复制/打开）；版本号统一到 `app/version.py`
 - `v0.1.2` 应用图标（多尺寸 ICO）、任务栏图标、自绘深色标题栏、编辑对话框统一外观、exe 版本信息；打包脚本防止清掉数据
 - `v0.1.1` 更名为「网络夹页 / WebMark」，数据无需迁移
 - `v0.1.0` 粘贴记录、B站/抖音/小红书解析、去重、搜索与筛选、来源分类、导入时间与时长、便携数据与快照备份

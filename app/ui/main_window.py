@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (QButtonGroup, QComboBox, QDialog,
                                QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox,
                                QPushButton, QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
 
+import version
 from core import backup, parser, store
 from . import icons
 from .titlebar import TitleBar, attach_dialog
@@ -372,6 +373,125 @@ class EditDialog(QDialog):
         v.addWidget(box)
 
 
+class AboutDialog(QDialog):
+    """关于：仓库地址 + 一句话说明 + 版本号"""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWindowFlag(Qt.FramelessWindowHint, True)
+        self.setWindowTitle("关于 %s" % version.APP_CN)
+        self.setWindowIcon(icons.app_icon())
+        self.setFixedWidth(468)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+        self.bar = attach_dialog(self, "关于")
+
+        inner = QWidget()
+        v = QVBoxLayout(inner)
+        v.setContentsMargins(22, 18, 22, 16)
+        v.setSpacing(0)
+        outer.addWidget(inner, 1)
+
+        head = QHBoxLayout()
+        head.setSpacing(13)
+        logo = QLabel()
+        logo.setPixmap(icons.logo_pixmap(44))
+        logo.setFixedSize(44, 44)
+        head.addWidget(logo, 0, Qt.AlignTop)
+        col = QVBoxLayout()
+        col.setSpacing(4)
+        name = QLabel(version.APP_CN)
+        name.setObjectName("aboutName")
+        sub = QLabel("%s · v%s · %s 协议" % (version.APP_EN, version.VERSION, version.LICENSE))
+        sub.setObjectName("aboutVer")
+        col.addWidget(name)
+        col.addWidget(sub)
+        head.addLayout(col, 1)
+        v.addLayout(head)
+
+        v.addSpacing(15)
+        desc = QLabel("手动粘贴链接，自动解析标题、集数与进度，记下「看到哪儿了」。\n"
+                      "数据全部存在程序目录里，不登录、不上传，断网也能查。")
+        desc.setObjectName("aboutDesc")
+        desc.setWordWrap(True)
+        v.addWidget(desc)
+
+        v.addSpacing(16)
+        cap = QLabel("项目仓库")
+        cap.setObjectName("faint")
+        v.addWidget(cap)
+        v.addSpacing(7)
+        row = QHBoxLayout()
+        row.setSpacing(8)
+        link = QLabel('<a href="%s" style="color:#8ea9ff; text-decoration:none">%s</a>'
+                      % (version.REPO, version.REPO.split("//", 1)[-1]))
+        link.setOpenExternalLinks(True)
+        link.setCursor(Qt.PointingHandCursor)
+        link.setToolTip(version.REPO)
+        row.addWidget(link, 1)
+        self.copy_btn = QPushButton("复制地址")
+        self.copy_btn.setObjectName("mini")
+        self.copy_btn.setCursor(Qt.PointingHandCursor)
+        self.copy_btn.setToolTip(version.REPO)
+        self.copy_btn.clicked.connect(self._copy_repo)
+        row.addWidget(self.copy_btn)
+        open_btn = QPushButton("打开仓库")
+        open_btn.setObjectName("mini")
+        open_btn.setCursor(Qt.PointingHandCursor)
+        open_btn.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(version.REPO)))
+        row.addWidget(open_btn)
+        v.addLayout(row)
+
+        v.addSpacing(18)
+        hr = QFrame()
+        hr.setObjectName("hr")
+        hr.setFixedHeight(1)
+        v.addWidget(hr)
+        v.addSpacing(12)
+
+        foot = QHBoxLayout()
+        foot.setSpacing(8)
+        tip = QLabel("作者 @%s　·　遇到问题欢迎在仓库里提 Issue" % version.AUTHOR)
+        tip.setObjectName("faint")
+        foot.addWidget(tip, 1)
+        close = QPushButton("关闭")
+        close.setObjectName("mini")
+        close.setCursor(Qt.PointingHandCursor)
+        close.clicked.connect(self.accept)
+        foot.addWidget(close)
+        v.addLayout(foot)
+
+        self.adjustSize()
+        if parent is not None:
+            g = parent.geometry()
+            self.move(g.center().x() - self.width() // 2,
+                      g.center().y() - self.height() // 2)
+
+    def _copy_repo(self):
+        QApplication.clipboard().setText(version.REPO)
+        self.copy_btn.setText("已复制")
+        QTimer.singleShot(1200, lambda: self.copy_btn.setText("复制地址"))
+
+
+class Footer(QWidget):
+    """底部栏：左右两组按布局排，版本号按窗口宽度真正居中（不受两侧长短影响）"""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.ver = QLabel("v%s" % version.VERSION, self)
+        self.ver.setObjectName("ver")
+        self.ver.setToolTip("%s %s · 点「关于」看仓库地址" % (version.APP_CN, version.VERSION))
+        self.ver.adjustSize()
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        self.ver.adjustSize()
+        self.ver.move((self.width() - self.ver.width()) // 2,
+                      (self.height() - self.ver.height()) // 2)
+        self.ver.raise_()
+
+
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -528,8 +648,10 @@ class MainWindow(QMainWindow):
         self.scroll.setWidget(holder)
         v.addWidget(self.scroll, 1)
 
-        # 底部
-        bar = QHBoxLayout()
+        # 底部：左计数、中版本号（Footer 里绝对居中）、右操作按钮
+        self.footer = Footer()
+        bar = QHBoxLayout(self.footer)
+        bar.setContentsMargins(0, 0, 0, 0)
         bar.setSpacing(10)
         self.count_label = QLabel("共 0 条记录")
         self.count_label.setObjectName("faint")
@@ -541,15 +663,22 @@ class MainWindow(QMainWindow):
         bar.addWidget(dot)
         bar.addWidget(self.snap_label)
         bar.addStretch(1)
-        for text, cb in (("备份设置", self.open_settings),
+        btns = []
+        for text, cb in (("关于", self.open_about),
+                         ("备份设置", self.open_settings),
                          ("导出备份", self.export_backup),
                          ("导入备份", self.import_backup)):
             b = QPushButton(text)
             b.setObjectName("mini")
             b.setCursor(Qt.PointingHandCursor)
             b.clicked.connect(cb)
+            btns.append(b)
             bar.addWidget(b)
-        v.addLayout(bar)
+        # 统一宽度：两字的「关于」和四字的按钮看起来一样长
+        w = max(b.sizeHint().width() for b in btns)
+        for b in btns:
+            b.setFixedWidth(w)
+        v.addWidget(self.footer)
 
         sc = QShortcut(QKeySequence("Ctrl+F"), self)
         sc.activated.connect(lambda: self.search.setFocus())
@@ -788,6 +917,9 @@ class MainWindow(QMainWindow):
             self.set_info("已删除")
 
     # ────────────────────────── 备份 ──────────────────────────
+    def open_about(self):
+        AboutDialog(self).exec()
+
     def open_settings(self):
         d = QFileDialog.getExistingDirectory(
             self, "选择备份目录（可以选 OneDrive / 坚果云的同步文件夹）",

@@ -20,7 +20,7 @@ from PySide6.QtCore import Qt                                    # noqa: E402
 from PySide6.QtGui import QFont                                  # noqa: E402
 from PySide6.QtWidgets import QApplication                       # noqa: E402
 
-from ui.main_window import EditDialog, MainWindow                 # noqa: E402
+from ui.main_window import AboutDialog, EditDialog, MainWindow     # noqa: E402
 from ui.theme import QSS                                          # noqa: E402
 
 DEMO = [
@@ -102,6 +102,13 @@ def main():
     settle(app, 20)
     dlg.grab().save(os.path.join(OUT, "edit.png"))
     print("edit.png")
+
+    about = AboutDialog(win)
+    about.setAttribute(Qt.WA_DontShowOnScreen, True)
+    about.show()
+    settle(app, 20)
+    about.grab().save(os.path.join(OUT, "about.png"))
+    print("about.png")
 
     win.store.close()
     shutil.rmtree(os.path.join(APP, "data"), ignore_errors=True)
