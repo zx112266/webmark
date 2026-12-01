@@ -8,14 +8,30 @@ QSS = """
     color: #e9e9ef;
     outline: none;
 }
-QWidget#root { background: #121215; }
+QWidget#root { background: #121215; border: 1px solid rgba(255, 255, 255, 0.05); }
 QLabel { background: transparent; }
-QLabel#logo {
-    background: #5b7cfa; border-radius: 8px; color: #ffffff;
-    font-size: 15px; font-weight: 600;
-}
 QLabel#appName { font-size: 16px; font-weight: 600; }
 QLabel#tagline { color: #5d5d69; font-size: 11px; padding-left: 2px; }
+
+/* ── 自绘标题栏 ── */
+QFrame#titlebar {
+    background: #121215;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+}
+QLabel#barName { font-size: 13px; font-weight: 600; }
+QLabel#barTag { color: #5d5d69; font-size: 11px; }
+QLineEdit#search {
+    background: #1a1a1f;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 0 10px;
+    height: 30px;
+    font-size: 12px;
+}
+QLineEdit#search:focus {
+    background: #1d1d24;
+    border: 1px solid rgba(124, 156, 255, 0.50);
+}
 QLabel#muted { color: #8d8d99; }
 QLabel#faint { color: #5d5d69; font-size: 11px; }
 QLabel#title { font-size: 14px; font-weight: 500; }
@@ -101,7 +117,10 @@ QScrollBar::handle:horizontal:hover { background: #3f3f4d; }
 QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal { width: 0; }
 QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal { background: transparent; }
 
-QDialog { background: #17171b; }
+QDialog {
+    background: #17171b;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+}
 QComboBox {
     background: #1a1a1f; border: 1px solid rgba(255, 255, 255, 0.09);
     border-radius: 9px; padding: 0 10px; height: 34px;

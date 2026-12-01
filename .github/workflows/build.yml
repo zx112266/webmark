@@ -31,7 +31,7 @@ jobs:
 
       - name: Build exe
         working-directory: app
-        run: pyinstaller --noconfirm --clean --windowed --onefile --name WebMark main.py
+        run: pyinstaller --noconfirm --clean WebMark.spec
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

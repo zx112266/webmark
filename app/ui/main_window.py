@@ -4,16 +4,18 @@ import os
 import time
 from datetime import datetime
 
-from PySide6.QtCore import (QObject, QRunnable, QSize, Qt, QThreadPool, QTimer, QUrl,
-                            Signal)
-from PySide6.QtGui import (QColor, QDesktopServices, QFont, QKeySequence,
+from PySide6.QtCore import (QEvent, QObject, QRunnable, Qt, QThreadPool, QTimer,
+                            QUrl, Signal)
+from PySide6.QtGui import (QColor, QDesktopServices, QKeySequence,
                            QPainter, QShortcut)
-from PySide6.QtWidgets import (QApplication, QButtonGroup, QComboBox, QDialog,
+from PySide6.QtWidgets import (QButtonGroup, QComboBox, QDialog,
                                QDialogButtonBox, QFileDialog, QFormLayout, QFrame,
                                QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox,
                                QPushButton, QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
 
 from core import backup, parser, store
+from . import icons
+from .titlebar import TitleBar, attach_dialog
 
 PLAT_META = {
     "bilibili": ("B", "#fb7299", "rgba(251,114,153,0.14)", "B站"),
@@ -146,6 +148,68 @@ class HScrollArea(QScrollArea):
             super().wheelEvent(e)
 
 
+class Body(QWidget):
+    """内容区：无边框窗口靠它做边缘拖拽缩放（边距区域里收得到鼠标）"""
+
+    M = 6
+
+    def __init__(self, win):
+        super().__init__()
+        self._win = win
+        self.setMouseTracking(True)
+
+    def _edges(self, pos):
+        if self._win.isMaximized():
+            return Qt.Edge(0)
+        r, m = self.rect(), self.M
+        e = Qt.Edge(0)
+        if pos.x() <= m:
+            e |= Qt.LeftEdge
+        elif pos.x() >= r.width() - m:
+            e |= Qt.RightEdge
+        if pos.y() <= m:
+            e |= Qt.TopEdge
+        elif pos.y() >= r.height() - m:
+            e |= Qt.BottomEdge
+        return e
+
+    def _cursor_for(self, e):
+        left, right = bool(e & Qt.LeftEdge), bool(e & Qt.RightEdge)
+        top, bottom = bool(e & Qt.TopEdge), bool(e & Qt.BottomEdge)
+        if (left and top) or (right and bottom):
+            return Qt.SizeFDiagCursor
+        if (right and top) or (left and bottom):
+            return Qt.SizeBDiagCursor
+        if left or right:
+            return Qt.SizeHorCursor
+        if top or bottom:
+            return Qt.SizeVerCursor
+        return None
+
+    def mouseMoveEvent(self, e):
+        c = self._cursor_for(self._edges(e.position().toPoint()))
+        if c is None:
+            self.unsetCursor()
+        else:
+            self.setCursor(c)
+        super().mouseMoveEvent(e)
+
+    def leaveEvent(self, e):
+        self.unsetCursor()
+        super().leaveEvent(e)
+
+    def mousePressEvent(self, e):
+        if e.button() == Qt.LeftButton:
+            edges = self._edges(e.position().toPoint())
+            if edges:
+                handle = self._win.windowHandle()
+                if handle is not None:
+                    handle.startSystemResize(edges)
+                    e.accept()
+                    return
+        super().mousePressEvent(e)
+
+
 class Bridge(QObject):
     parsed = Signal(object, int)
 
@@ -254,12 +318,20 @@ class Card(QFrame):
 class EditDialog(QDialog):
     def __init__(self, row, parent=None):
         super().__init__(parent)
+        self.setWindowFlag(Qt.FramelessWindowHint, True)
         self.setWindowTitle("编辑记录")
         self.setMinimumWidth(430)
         self.row = row
-        v = QVBoxLayout(self)
-        v.setContentsMargins(20, 18, 20, 16)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+        self.bar = attach_dialog(self, "编辑记录")
+
+        inner = QWidget()
+        v = QVBoxLayout(inner)
+        v.setContentsMargins(20, 16, 20, 16)
         v.setSpacing(12)
+        outer.addWidget(inner, 1)
 
         form = QFormLayout()
         form.setSpacing(10)
@@ -304,6 +376,8 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("网络夹页")
+        self.setWindowFlag(Qt.FramelessWindowHint, True)
+        self.setWindowIcon(icons.app_icon())
         self.resize(1080, 720)
         self.setMinimumSize(880, 560)
 
@@ -333,31 +407,25 @@ class MainWindow(QMainWindow):
         root = QWidget()
         root.setObjectName("root")
         self.setCentralWidget(root)
-        v = QVBoxLayout(root)
-        v.setContentsMargins(22, 18, 22, 14)
-        v.setSpacing(12)
+        outer = QVBoxLayout(root)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
 
-        # 顶部：logo + 搜索
-        top = QHBoxLayout()
-        top.setSpacing(10)
-        logo = QLabel("W")
-        logo.setObjectName("logo")
-        logo.setFixedSize(28, 28)
-        logo.setAlignment(Qt.AlignCenter)
-        name = QLabel("网络夹页")
-        name.setObjectName("appName")
-        tagline = QLabel("记住你看到哪儿了")
-        tagline.setObjectName("tagline")
-        top.addWidget(logo)
-        top.addWidget(name)
-        top.addWidget(tagline)
-        top.addStretch(1)
+        # 顶部：标题栏（图标 + 名称 + 搜索 + 窗口按钮）
         self.search = QLineEdit()
+        self.search.setObjectName("search")
         self.search.setPlaceholderText("搜名称、进度或备注…")
-        self.search.setFixedWidth(300)
+        self.search.setFixedSize(244, 30)
         self.search.textChanged.connect(lambda _: self.refresh())
-        top.addWidget(self.search)
-        v.addLayout(top)
+        self.titlebar = TitleBar(self)
+        self.titlebar.set_search(self.search)
+        outer.addWidget(self.titlebar)
+
+        body = Body(self)
+        v = QVBoxLayout(body)
+        v.setContentsMargins(22, 16, 22, 14)
+        v.setSpacing(12)
+        outer.addWidget(body, 1)
 
         # 粘贴区
         panel = QFrame()
@@ -762,6 +830,11 @@ class MainWindow(QMainWindow):
         QMessageBox.information(
             self, "导入完成",
             "新增 %d 条\n更新 %d 条\n跳过 %d 条（本地已有更新版本）" % (added, updated, skipped))
+
+    def changeEvent(self, e):
+        if e.type() == QEvent.WindowStateChange and getattr(self, "titlebar", None):
+            self.titlebar.sync()
+        super().changeEvent(e)
 
     def closeEvent(self, e):
         try:

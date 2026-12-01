@@ -1,5 +1,7 @@
 # 网络夹页 · WebMark
 
+<img src="app/assets/webmark.png" width="76" align="right" alt="WebMark 图标">
+
 **记住你看到哪儿了。**
 
 A tiny Windows app that remembers **where you left off** — a drama episode, a webcomic, an article you didn't finish, a page you want to come back to. Paste the link, hit Enter, and it files that spot away for you.
@@ -25,6 +27,7 @@ A tiny Windows app that remembers **where you left off** — a drama episode, a 
 - **导入时间 / 导入时长**：每条记录什么时候加进来的、已经存了多久，一眼看到
 - **可靠的备份**：数据跟着程序走（便携），每日 JSON 快照 + 手动导出导入，重装系统也能恢复
 - **纯本地**：不登录、不上传、不需要账号，断网也能查看和编辑
+- **看着不将就**：自绘深色标题栏贴着界面走，应用图标在任务栏、标题栏、exe 文件三处一致
 
 ## 截图 / Screenshots
 
@@ -70,11 +73,11 @@ python app/main.py
 ### 方式三：自己打包 exe
 
 ```bash
-pip install pyinstaller
-cd app
-pyinstaller --noconfirm --clean --windowed --onefile --name WebMark main.py
-# 产物：app/dist/WebMark.exe
+pip install -r requirements.txt pyinstaller
+python tools/build.py          # 产物：app/dist/WebMark.exe
 ```
+
+打包脚本会先把 `app/dist/data/` 里的记录挪出去、打完再放回来——`pyinstaller --clean` 会重建 `dist` 目录，直接敲命令会把你的数据一起删掉。图标由 `tools/make_icon.py` 从 `app/assets/webmark.svg` 生成。
 
 ## 怎么用 / Usage
 
@@ -131,15 +134,24 @@ data\
 ```
 app/
 ├── main.py              入口（--selftest 可做无界面冒烟测试）
+├── WebMark.spec         PyInstaller 打包配置（图标 + assets 一起打进去）
+├── assets/
+│   ├── webmark.svg      图标源文件（矢量）
+│   ├── webmark.ico      exe / 任务栏用的多尺寸图标
+│   └── version_info.txt exe 属性里的产品名与版本号
 ├── core/
 │   ├── parser.py        链接解析：B站/抖音/小红书/公众号/通用网页
 │   ├── store.py         SQLite 存储、便携目录、配置
 │   └── backup.py        JSON 快照、导入导出
 └── ui/
     ├── main_window.py   主窗口、卡片、筛选、编辑对话框
+    ├── titlebar.py      自绘标题栏（拖动、最大化、窗口按钮）
+    ├── icons.py         图标加载（缺文件时内存里画一个兜底）
     └── theme.py         深色主题 QSS
 tools/
 ├── probe.py             命令行解析测试：python tools/probe.py <链接> [...]
+├── build.py             打包（先备份 dist/data，打完还原）
+├── make_icon.py         从 svg 生成 png / ico
 └── make_screenshots.py  生成 README 截图（离屏渲染，不弹窗）
 prototype/index.html     最早的界面原型（纯静态，可浏览器打开）
 docs/ROADMAP.md          需求与进展记录
@@ -153,4 +165,6 @@ docs/ROADMAP.md          需求与进展记录
 
 ## 更新日志 / Changelog
 
+- `v0.1.2` 应用图标（多尺寸 ICO）、任务栏图标、自绘深色标题栏、编辑对话框统一外观、exe 版本信息；打包脚本防止清掉数据
+- `v0.1.1` 更名为「网络夹页 / WebMark」，数据无需迁移
 - `v0.1.0` 粘贴记录、B站/抖音/小红书解析、去重、搜索与筛选、来源分类、导入时间与时长、便携数据与快照备份

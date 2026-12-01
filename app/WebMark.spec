@@ -1,11 +1,12 @@
 # -*- mode: python ; coding: utf-8 -*-
-
+# 打包：cd app && pyinstaller --noconfirm --clean WebMark.spec
 
 a = Analysis(
     ['main.py'],
     pathex=[],
     binaries=[],
-    datas=[],
+    # 图标等资源要一起塞进 exe（onefile 会在启动时解到临时目录）
+    datas=[('assets', 'assets')],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},
@@ -23,6 +24,8 @@ exe = EXE(
     a.datas,
     [],
     name='WebMark',
+    icon='assets/webmark.ico',
+    version='assets/version_info.txt',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

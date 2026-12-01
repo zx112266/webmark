@@ -21,6 +21,14 @@ def program_dir():
     return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def asset_dir():
+    """图标等只读资源：打包后在一file解包目录，源码运行时在 app/assets"""
+    if getattr(sys, "frozen", False):
+        base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(sys.executable)))
+        return os.path.join(base, "assets")
+    return os.path.join(program_dir(), "assets")
+
+
 def _writable(d):
     try:
         os.makedirs(d, exist_ok=True)
